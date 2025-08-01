@@ -1,0 +1,63 @@
+Ce projet consistera à vous faire mettre en place une mini-infrastructure de différents
+services en suivant des règles spécifiques. L’intégralité de ce projet est à réaliser dans une
+machine virtuelle. Pour ce faire, vous devrez obligatoirement utiliser docker-compose.
+Chaque image Docker devra obligatoirement porter le même nom que le service
+concerné.
+Chaque service devra tourner dans un container dédié.
+Pour des raisons de performance, les containers devront être build au choix : soit sous
+Alpine Linux avec l’avant-dernière version stable, soit sous Debian Buster.
+Aussi, ils devront chacun posséder leur propre Dockerfile écrit par vos soins. Les
+Dockerfiles seront appelés dans votre fichier docker-compose.yml par votre Makefile.
+Vous devrez donc build vous-même les images Docker que vous utiliserez. Il est bien entendu interdit d’en prendre des toutes faites, de même qu’utiliser des services tels que
+DockerHub (Alpine et Debian étant exclus de cette règle).
+Vous allez donc devoir mettre en place :
+• Un container Docker contenant NGINX avec TLSv1.2 ou TLSv1.3 uniquement.
+• Un container Docker contenant WordPress + php-fpm (installé et configuré) uniquement sans nginx.
+• Un container Docker contenant MariaDB uniquement sans nginx.
+• Un volume contenant votre base de données WordPress.
+• Un second volume contenant les fichiers de votre site WordPress.
+• Un docker-network qui fera le lien entre vos containers.
+Vos containers devront redémarrer en cas de crash.
+(Un container Docker n’est pas une machine virtuelle, il n’est donc
+pas recommandé d’utiliser des "hacky patch" à base de ’tail -f’ et
+compagnie lors de son exécution. Informez-vous sur le fonctionnement
+des ’daemons’ et dans quels cas y avoir recours est pertinent.)
+L’utilisation de network: host ou --link ou encore links: est bien
+entendu interdite. La ligne network(s) doit être présente dans
+votre fichier docker-compose.yml. Vos containers ne doivent pas être
+démarrés avec une commande faisant tourner une boucle infinie. Cela
+concerne donc aussi les commandes utilisées comme entrypoint, dont
+celles qui sont dans un script. Exemples de "hacky patch" interdits :
+taif -f, bash, sleep infinity, while true, etc. ...
+Renseignez-vous sur les bonnes pratiques d’écriture de Dockerfiles et
+le "PID 1".
+• Deux utilisateurs seront présents dans votre base de données WordPress, l’un d’eux
+étant le compte Admin. L’username de l’Admin ne devra pas comporter "admin"
+ou "Admin" (exemples : admin, administrator, administrateur, administratrice,
+admin-123, etc. ...).
+Vos volumes seront disponibles dans le dossier /home/login/data de la
+machine hôte utilisant Docker. Bien entendu, remplacez le "login" par
+le vôtre.
+Pour des questions de lisibilité, il faudra configurer votre nom de domaine afin qu’il
+pointe vers votre adresse IP locale.
+Ce nom de domaine sera login.42.fr. A nouveau, vous utiliserez votre login.
+Par exemple, si votre login est wil, wil.42.fr redirigera vers l’adresse IP pointant vers
+le site web de wil.
+Le tag latest est interdit.
+Aucun mot de passe ne doit être présent dans vos Dockerfiles.
+L’utilisation des variables d’environnement est obligatoire.
+La mise en place d’un fichier .env afin de stocker vos variables
+d’environnement est fortement conseillée. Ce fichier devra être rangé
+à la racine de votre dossier srcs.
+Votre container NGINX doit être le seul point d’entrée de votre
+infrastructure par le port 443 uniquement en utilisant le protocole
+TLSv1.2 ou TLSv1.3.
+
+# How to use it
+1. Clone the repository
+2. Run `make` to build the images and run the containers
+3. Go to `https://login.42.fr` to see the website
+4. Go to `https://login.42.fr:5050` to see the admin panel
+5. Run `make stop` to stop the containers
+6. Run `make clean` to remove the containers and the images
+# inception
